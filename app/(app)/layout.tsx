@@ -1,0 +1,48 @@
+import Link from "next/link"
+import { requireAuth } from "@/lib/auth"
+import { getBrand } from "@/lib/brand"
+import { balance } from "@/lib/lsd"
+import { logoutAction } from "../actions"
+
+export const dynamic = "force-dynamic"
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await requireAuth()
+  const [brand, credits] = await Promise.all([getBrand(), balance()])
+  return (
+    <div style={{ ["--brand" as string]: brand.color }} className="min-h-screen">
+      <header className="no-print border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+            {brand.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={brand.logo} alt="" className="h-7 w-auto" />
+            ) : (
+              <span className="grid h-7 w-7 place-items-center rounded-md bg-brand text-xs font-bold text-white">AI</span>
+            )}
+            <span>{brand.name || "AI Visibility Tracker"}</span>
+          </Link>
+          <nav className="flex gap-4 text-sm text-slate-600">
+            <Link href="/" className="hover:text-slate-900">
+              Businesses
+            </Link>
+            <Link href="/settings" className="hover:text-slate-900">
+              Settings
+            </Link>
+          </nav>
+          <div className="ml-auto flex items-center gap-4 text-sm">
+            {credits !== null && (
+              <a href="https://localseodata.com/dashboard" className="text-slate-600 hover:text-slate-900" title="Credits left on your key">
+                {credits.toLocaleString()} credits
+              </a>
+            )}
+            <form action={logoutAction}>
+              <button className="text-slate-500 hover:text-slate-900">Sign out</button>
+            </form>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+    </div>
+  )
+}
