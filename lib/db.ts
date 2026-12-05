@@ -22,6 +22,14 @@ export function databaseUrl(): string | undefined {
   )
 }
 
+/**
+ * Serverless hosts can't keep a SQLite file, so there a database has to be
+ * connected. Vercel and Netlify set VERCEL and NETLIFY in every deploy.
+ */
+export function needsDatabase(): boolean {
+  return !databaseUrl() && !!(process.env.VERCEL || process.env.NETLIFY)
+}
+
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS businesses (
     id TEXT PRIMARY KEY,

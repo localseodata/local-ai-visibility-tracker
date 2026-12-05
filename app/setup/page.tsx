@@ -1,10 +1,45 @@
 import { redirect } from "next/navigation"
 import { apiKey } from "@/lib/lsd"
+import { needsDatabase } from "@/lib/db"
 
 export const dynamic = "force-dynamic"
 
 export default function SetupPage() {
-  if (apiKey()) redirect("/login")
+  if (!apiKey()) return <KeyMissing />
+  if (needsDatabase()) return <DatabaseMissing />
+  redirect("/login")
+}
+
+function DatabaseMissing() {
+  const netlify = !!process.env.NETLIFY
+  return (
+    <main className="mx-auto max-w-xl px-4 py-20">
+      <p className="eyebrow">Local AI Visibility Tracker</p>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight">Connect a database</h1>
+      <p className="mt-4 text-slate-600">
+        This host can&apos;t keep files between requests, so the tracker needs a Postgres database for your scans and
+        history. It&apos;s free on the starter tiers and takes a minute.
+      </p>
+      {netlify ? (
+        <ol className="mt-6 list-decimal space-y-2 pl-5 text-slate-700">
+          <li>In your site on Netlify, open Extensions → Neon, or run <code>npx netlify db init</code>.</li>
+          <li>Redeploy. The tracker reads <code>NETLIFY_DATABASE_URL</code> by itself.</li>
+        </ol>
+      ) : (
+        <ol className="mt-6 list-decimal space-y-2 pl-5 text-slate-700">
+          <li>In your project on Vercel, open the Storage tab → Create Database → Neon (Postgres).</li>
+          <li>Connect it to this project. Vercel adds <code>DATABASE_URL</code> for you.</li>
+          <li>Deployments → Redeploy.</li>
+        </ol>
+      )}
+      <p className="mt-6 text-sm text-slate-500">
+        Any Postgres works: set <code>DATABASE_URL</code> to its connection string and redeploy.
+      </p>
+    </main>
+  )
+}
+
+function KeyMissing() {
   return (
     <main className="mx-auto max-w-xl px-4 py-20">
       <p className="eyebrow">Local AI Visibility Tracker</p>

@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation"
 import { apiKey } from "@/lib/lsd"
 import { isSignedIn } from "@/lib/auth"
+import { needsDatabase } from "@/lib/db"
 import { LoginForm } from "./login-form"
 
 export const dynamic = "force-dynamic"
 
 export default async function LoginPage() {
-  if (!apiKey()) redirect("/setup")
+  if (!apiKey() || needsDatabase()) redirect("/setup")
   if (await isSignedIn()) redirect("/")
   return (
     <main className="mx-auto max-w-md px-4 py-24">

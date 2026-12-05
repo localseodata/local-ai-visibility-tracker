@@ -7,6 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { apiKey } from "./lsd"
+import { needsDatabase } from "./db"
 
 const COOKIE = "tracker_session"
 
@@ -28,7 +29,7 @@ export async function isSignedIn(): Promise<boolean> {
 }
 
 export async function requireAuth(): Promise<void> {
-  if (!apiKey()) redirect("/setup")
+  if (!apiKey() || needsDatabase()) redirect("/setup")
   if (!(await isSignedIn())) redirect("/login")
 }
 
