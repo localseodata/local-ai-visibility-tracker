@@ -2,10 +2,16 @@ import Link from "next/link"
 import { categoryOf, listBusinesses } from "@/lib/businesses"
 import { history } from "@/lib/history"
 import { pct } from "@/lib/aggregate"
+import { requireViewer } from "@/lib/auth"
 
 export default async function HomePage() {
+  const { canEdit } = await requireViewer()
   const businesses = await listBusinesses()
   const latest = await Promise.all(businesses.map(async (b) => (await history(b.id))[0]))
+
+  if (!businesses.length && !canEdit) {
+    return <p className="py-16 text-center text-slate-500">The demo has no businesses yet.</p>
+  }
 
   if (!businesses.length) {
     return (
@@ -27,9 +33,11 @@ export default async function HomePage() {
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Businesses</h1>
-        <Link href="/businesses/new" className="btn">
-          Add a business
-        </Link>
+        {canEdit && (
+          <Link href="/businesses/new" className="btn">
+            Add a business
+          </Link>
+        )}
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {businesses.map((b, i) => {

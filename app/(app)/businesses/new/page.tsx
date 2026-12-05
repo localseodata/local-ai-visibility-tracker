@@ -1,7 +1,9 @@
 import { CATEGORIES } from "@/lib/prompts"
+import { requireAuth } from "@/lib/auth"
 import { NewBusinessForm } from "./form"
 
-export default function NewBusinessPage() {
+export default async function NewBusinessPage() {
+  await requireAuth()
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="text-2xl font-bold tracking-tight">Add a business</h1>

@@ -17,6 +17,8 @@ The only setting is `LSD_API_KEY`, a [Local SEO Data](https://localseodata.com/a
 - **Which sources to work on.** The sites each AI cited, so you know which directories and review sites to get listed and reviewed on.
 - **Weekly re-runs and alerts.** Turn on weekly re-runs and get an email, Slack message or webhook when the numbers move. They run on your Local SEO Data account, so there's nothing to schedule on your host.
 - **White-label reports.** Every business gets a client report link with your logo and colour, and it saves as a PDF.
+- **CSV export.** Download any scan by question, by competitor or by cited source, ready for a spreadsheet or a client deck.
+- **No surprise spend.** Every scan shows its credit cost first, and the tracker won't start one your balance can't cover.
 
 ## What it costs to run
 
@@ -58,6 +60,7 @@ LSD_API_KEY=sk_live_your_key npm run dev
 | `LSD_API_KEY` | Required. Your Local SEO Data API key. You also sign in with it, so only people with the key can spend its credits. |
 | `DATABASE_URL` | Optional. Postgres connection string. `POSTGRES_URL` and `NETLIFY_DATABASE_URL` are read too, which is how the deploy buttons connect storage. Without one, SQLite in `./data`. |
 | `DATA_DIR` | Optional. Where the SQLite file goes. |
+| `DEMO_MODE` | Optional. Set to `true` to let anyone browse the businesses and results without signing in. Visitors can't add, edit, scan or change settings; you sign in with the key to do that. Good for a public showcase. |
 
 ## How it works
 

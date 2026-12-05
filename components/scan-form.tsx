@@ -36,11 +36,14 @@ function PlatformPicker({ value, onChange }: { value: Platform[]; onChange: (v: 
   )
 }
 
-export function ScanForm(props: Props) {
+const TOP_UP = "https://localseodata.com/dashboard"
+
+export function ScanForm(props: Props & { credits: number | null }) {
   const [state, action, pending] = useActionState(startScanAction, null)
   const [platforms, setPlatforms] = useState<Platform[]>([...ALL_PLATFORMS])
   const [samples, setSamples] = useState(5)
   const plan = usePlan(props, platforms, samples)
+  const short = props.credits !== null && plan.credits > props.credits
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="business_id" value={props.businessId} />
@@ -57,14 +60,33 @@ export function ScanForm(props: Props) {
         <span className="text-slate-500">AI answers change from run to run, so each one is asked several times.</span>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <button className="btn" disabled={pending || !plan.jobs}>
+        <button className="btn" disabled={pending || !plan.jobs || short}>
           {pending ? "Starting…" : "Run scan"}
         </button>
         <span className="text-sm text-slate-600">
           {plan.jobs} questions × {samples} · about <strong>{plan.credits.toLocaleString()} credits</strong> (${plan.dollars})
+          {props.credits !== null && <> · you have {props.credits.toLocaleString()}</>}
         </span>
       </div>
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {short && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          That&apos;s more credits than your key has. Ask each question fewer times, pick fewer AIs or remove an area, or{" "}
+          <a href={TOP_UP} className="font-semibold underline">
+            top up your credits
+          </a>
+          .
+        </p>
+      )}
+      {state?.error && (
+        <p className="text-sm text-red-600">
+          {state.error}{" "}
+          {"topUp" in state && state.topUp && (
+            <a href={TOP_UP} className="font-semibold underline">
+              Top up →
+            </a>
+          )}
+        </p>
+      )}
     </form>
   )
 }

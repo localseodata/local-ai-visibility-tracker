@@ -6,8 +6,11 @@ import { scanJobs } from "@/lib/scan"
 import { PLATFORM_LABEL, summarizeScan } from "@/lib/aggregate"
 import { Results } from "@/components/results"
 import { ScanProgress } from "@/components/scan-progress"
+import { CsvLinks } from "@/components/csv-links"
+import { requireViewer } from "@/lib/auth"
 
 export default async function ScanPage({ params }: { params: Promise<{ id: string }> }) {
+  const { canEdit } = await requireViewer()
   const { id } = await params
   const scan = await one<ScanRow>("SELECT * FROM scans WHERE id = ?", id)
   if (!scan) notFound()
@@ -31,7 +34,17 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
         </p>
       </div>
 
-      {scan.status === "running" && <ScanProgress scanId={id} total={jobs.length} />}
+      {scan.status === "running" &&
+        (canEdit ? (
+          <ScanProgress scanId={id} total={jobs.length} />
+        ) : (
+          <div className="card text-sm text-slate-600">This scan is still running. Check back in a few minutes.</div>
+        ))}
+      {scan.status === "complete" && (
+        <p className="text-sm">
+          <CsvLinks scanId={id} />
+        </p>
+      )}
       {scan.status === "failed" && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
           No answers came back. {failed[0]?.error}

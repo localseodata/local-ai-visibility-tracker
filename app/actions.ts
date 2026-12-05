@@ -5,12 +5,11 @@ import { revalidatePath } from "next/cache"
 import { requireAuth, signIn, signOut } from "@/lib/auth"
 import { newId, now, run, setSetting } from "@/lib/db"
 import { categoryOf, createBusiness, deleteBusiness, getBusiness } from "@/lib/businesses"
-import { createScan } from "@/lib/scan"
-import { disableWeekly, enableWeekly } from "@/lib/monitor"
-import { llmResponse, LsdError } from "@/lib/lsd"
-import { parseSuggested, suggestMorePrompt } from "@/lib/prompts"
-import { categoryById } from "@/lib/prompts"
-import type { Platform } from "@/lib/aggregate"
+import { createScan, planFor } from "@/lib/scan"
+import { disableWeekly, enableWeekly, weeklyOptions } from "@/lib/monitor"
+import { balance, llmResponse, LsdError } from "@/lib/lsd"
+import { categoryById, parseSuggested, suggestMorePrompt } from "@/lib/prompts"
+import { estimateCredits, normalizeDomain, type Platform } from "@/lib/aggregate"
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim()
 
@@ -93,6 +92,15 @@ export async function startScanAction(_: unknown, form: FormData) {
   const platforms = platformsFrom(form)
   if (!platforms.length) return { error: "Pick at least one AI." }
   const samples = Math.min(25, Math.max(2, Number(str(form, "samples")) || 5))
+  // Stop up front rather than let questions fail one by one mid-scan.
+  const needed = estimateCredits(await planFor(b, platforms), samples)
+  const have = await balance()
+  if (have !== null && have < needed) {
+    return {
+      error: `This scan needs about ${needed.toLocaleString()} credits and your key has ${have.toLocaleString()}. Top up, or ask each question fewer times, pick fewer AIs or remove an area.`,
+      topUp: true,
+    }
+  }
   let scanId: string
   try {
     scanId = await createScan(b, platforms, samples)
@@ -100,6 +108,43 @@ export async function startScanAction(_: unknown, form: FormData) {
     return { error: (err as Error).message }
   }
   redirect(`/scans/${scanId}`)
+}
+
+export async function updateBusinessAction(_: unknown, form: FormData) {
+  await requireAuth()
+  const b = await getBusiness(str(form, "id"))
+  if (!b) return { error: "Business not found." }
+  const name = str(form, "name")
+  const city = str(form, "city")
+  if (!name || !city) return { error: "The business needs a name and a city." }
+  const website = str(form, "website") || null
+  const categoryId = str(form, "category")
+  const label = categoryId === "other" ? str(form, "category_other") || categoryOf(b).label : categoryById(categoryId).label
+  // A new name, city or website can point at a different listing, so the
+  // looked-up profile is dropped and found again on the next scan.
+  const identityChanged = name !== b.name || city !== b.city || website !== b.website
+  await run(
+    "UPDATE businesses SET name = ?, city = ?, website = ?, domain = ?, category = ?, cid = ? WHERE id = ?",
+    name,
+    city,
+    website,
+    website ? normalizeDomain(website) : null,
+    `${categoryId}|${label}`,
+    identityChanged ? null : b.cid,
+    b.id,
+  )
+  // Keep the weekly monitor asking about the business as it is now.
+  const weekly = b.monitor_id ? await weeklyOptions(b.id) : null
+  const fresh = await getBusiness(b.id)
+  if (weekly && fresh) {
+    try {
+      await enableWeekly(fresh, weekly)
+    } catch {
+      return { error: "Saved, but the weekly re-runs couldn't be updated. Save them again below." }
+    }
+  }
+  revalidatePath(`/businesses/${b.id}`)
+  return { ok: "Saved." }
 }
 
 export async function suggestMoreAction(businessId: string): Promise<{ prompts?: string[]; error?: string }> {

@@ -1,8 +1,10 @@
 import { getBrand } from "@/lib/brand"
 import { databaseUrl } from "@/lib/db"
+import { requireAuth } from "@/lib/auth"
 import { BrandingForm } from "./form"
 
 export default async function SettingsPage() {
+  await requireAuth()
   const brand = await getBrand()
   return (
     <div className="mx-auto max-w-xl space-y-6">

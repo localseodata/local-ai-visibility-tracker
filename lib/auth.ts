@@ -28,6 +28,24 @@ export async function isSignedIn(): Promise<boolean> {
   return !!value && same(value, token(key))
 }
 
+/**
+ * DEMO_MODE=true opens the dashboard to anyone, read-only: visitors browse the
+ * results, and only someone signed in with the key can change or run anything.
+ * That is how the public demo runs.
+ */
+export function demoMode(): boolean {
+  return /^(1|true|yes)$/i.test(process.env.DEMO_MODE ?? "")
+}
+
+/** For pages: lets demo visitors in. Returns whether this viewer can edit. */
+export async function requireViewer(): Promise<{ canEdit: boolean }> {
+  if (!apiKey() || needsDatabase()) redirect("/setup")
+  const signedIn = await isSignedIn()
+  if (!signedIn && !demoMode()) redirect("/login")
+  return { canEdit: signedIn }
+}
+
+/** For anything that changes data or spends credits: signed in only. */
 export async function requireAuth(): Promise<void> {
   if (!apiKey() || needsDatabase()) redirect("/setup")
   if (!(await isSignedIn())) redirect("/login")
