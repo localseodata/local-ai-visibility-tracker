@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   await requireAuth()
   const [brand, credits] = await Promise.all([getBrand(), balance()])
   return (
-    <div style={{ ["--brand" as string]: brand.color }} className="min-h-screen">
+    <div style={{ ["--color-brand" as string]: brand.color }} className="min-h-screen">
       <header className="no-print border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
           <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">

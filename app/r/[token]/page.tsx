@@ -26,7 +26,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
   const latest = past[0]
 
   return (
-    <div style={{ ["--brand" as string]: brand.color }} className="min-h-screen bg-white">
+    <div style={{ ["--color-brand" as string]: brand.color }} className="min-h-screen bg-white">
       <div className="mx-auto max-w-5xl px-6 py-10">
         <header className="flex items-center justify-between border-b border-slate-200 pb-6">
           <div className="flex items-center gap-3">

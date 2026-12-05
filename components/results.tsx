@@ -43,10 +43,10 @@ export function Results({
   const areaPlatforms = platforms.filter((p) => areaRows.some((a) => summary.byArea[a.id]?.[p]))
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="card">
           <p className="eyebrow">All AIs</p>
-          <p className="mt-2 text-4xl font-bold tracking-tight">{pct(summary.overall.rate)}</p>
+          <p className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{pct(summary.overall.rate)}</p>
           <p className="mt-1 text-sm text-slate-500">
             of {summary.overall.answered} answers named {businessName}
           </p>
@@ -54,7 +54,7 @@ export function Results({
         {platforms.map((p) => (
           <div className="card" key={p}>
             <p className="eyebrow">{PLATFORM_LABEL[p] ?? p}</p>
-            <p className="mt-2 text-4xl font-bold tracking-tight">{pct(summary.byPlatform[p]?.rate)}</p>
+            <p className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{pct(summary.byPlatform[p]?.rate)}</p>
             <p className="mt-1 text-sm text-slate-500">
               {summary.byPlatform[p] ? `${summary.byPlatform[p].named} of ${summary.byPlatform[p].answered} answers` : "No answers yet"}
             </p>
